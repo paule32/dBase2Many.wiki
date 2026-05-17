@@ -13,7 +13,6 @@
 - [LISP](LISP)
 - [Debugging](Debugging)
 - [Roadmap](Roadmap)
-
 ***
-
 - [Twisted](Twisted)
+- [Rechte-Vergabe](ServerRights)
