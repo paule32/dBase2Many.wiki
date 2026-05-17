@@ -87,3 +87,14 @@ Dann haben wirklich nur Zugriff:
 * SYSTEM
 * Administrator
 * bob16
+
+_**8. Genau das macht praktisch jeder Fileserver**_<br>
+Intern läuft es fast immer so:
+<pre>
+\\server\users\&lt;username&gt;
+</pre>
+mit:
+* gemeinsamer Share
+* individuelle NTFS-Rechte pro Unterordner
+
+Das ist die professionelle Variante.
