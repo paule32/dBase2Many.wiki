@@ -181,3 +181,85 @@ Get-SmbShare
 Get-SmbShareAccess -Name bob32
 </pre>
 
+Test ohne Laufwerksbuchstaben
+<pre>
+dir \\Server1\bob32
+explorer \\Server1\bob32
+</pre>
+_**Wenn du gar keine Anmeldung willst**_
+<pre>
+Grant-SmbShareAccess `
+  -Name "bob32" `
+  -AccountName "Jeder" `
+  -AccessRight Full `
+  -Force
+
+NTFS zusätzlich:
+----------------
+icacls D:\Freigaben\bob32 /grant "Jeder:(OI)(CI)F"
+
+Dann brauchst du kein Passwort mehr.
+</pre>
+_**Falls noch alte falsche Credentials gespeichert sind:**_
+<pre>
+net use M: /delete
+cmdkey /delete:Server1
+</pre>
+Dann nochmal verbinden.
+
+_**Alte SMB-Verbindungen komplett löschen**_
+<pre>
+net use * /delete /y
+cmdkey /list
+cmdkey /delete:Server1
+cmdkey /delete:TERMSRV/Server1
+</pre>
+
+_**Du hast aktuell keinen sauber aufgelösten Benutzernamen in der Freigabe, sondern nur die SID:**_
+<pre>
+Get-SmbShareAccess -Name "bob32"
+
+Name ScopeName AccountName AccessControlType AccessRight
+---- --------- ----------- ----------------- -----------
+bob32 * *S-1-5-21-3950508431-2044188425-536832209-1021 Allow Full
+</pre>
+Das passiert oft, wenn:
+
+* der Benutzer nachträglich erstellt wurde
+* der Benutzer umbenannt wurde
+* die Freigabe vorher existierte
+* Windows die SID nicht korrekt auflösen konnte
+
+SMB akzeptiert dann häufig die Anmeldung nicht sauber.
+<pre>
+Lösung:
+Freigaberechte komplett entfernen und neu setzen.
+-------
+Revoke-SmbShareAccess `
+  -Name "bob32" `
+  -AccountName "*S-1-5-21-3950508431-2044188425-536832209-1021" `
+  -Force
+Remove-SmbShare -Name "bob32" -Force
+
+New-SmbShare `
+  -Name "bob32" `
+  -Path "S:\Server1\bob32" `
+  -FullAccess "bob32"
+
+Get-SmbShareAccess -Name "bob32"
+</pre>
+
+_**Ping-Test**_
+<pre>
+PS C:\\> ping server1
+Ping wird ausgeführt für servera [192.168.10.10] mit 32 Bytes Daten:
+Antwort von 192.168.10.10: Bytes=32 Zeit<1ms TTL=128
+Antwort von 192.168.10.10: Bytes=32 Zeit<1ms TTL=128
+Antwort von 192.168.10.10: Bytes=32 Zeit<1ms TTL=128
+Antwort von 192.168.10.10: Bytes=32 Zeit<1ms TTL=128
+
+Ping-Statistik für 192.168.10.10:
+  Pakete: Gesendet = 4, Empfangen = 4, Verloren = 0 (0% Verlust),
+  Ca. Zeitangaben in Millisek.:
+  Minimum = 0ms, Maximum = 0ms, Mittelwert = 0ms
+</pre>
