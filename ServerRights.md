@@ -40,3 +40,50 @@ AccountName   AccessRight
 bob16         Full
 anna          Change
 </pre>
+_**4. „Jeder“ entfernen**_
+<pre>
+Revoke-SmbShareAccess `
+  -Name "users" `
+  -AccountName "Jeder" `
+  -Force
+</pre>
+_**5. Sehr wichtig**_<br>
+SMB-Rechte UND NTFS-Rechte wirken gemeinsam.
+<pre>
+ SMB | NTFS | Ergebnis
+-----+------+-------------
+Full | Read | nur Lesen
+Full | Full | Vollzugriff
+Read | Full | nur Lesen
+</pre>
+_**6. Für dein Benutzer-System ideal**_<br>
+Struktur:
+<pre>
+D:\Server1\users\bob16
+D:\Server1\users\anna
+
+Dann SHARE:
+-----------
+\\server1\users
+
+Dann RECHTE:
+------------
+Grant-SmbShareAccess -Name "users" -AccountName "bob16"
+Grant-SmbShareAccess -Name "users" -AccountName "anna"
+
+Dann NTFS:
+----------
+icacls "D:\Server1\users\bob16" /grant "bob16:(OI)(CI)F"
+icacls "D:\Server1\users\anna"  /grant "anna:(OI)(CI)F"
+</pre>
+Dann sieht jeder Benutzer nur seinen Ordner.
+
+_**7. Noch besser**_<br>
+Vererbung deaktivieren:
+<pre>
+icacls "D:\Server1\users\bob16" /inheritance:r
+</pre>
+Dann haben wirklich nur Zugriff:
+* SYSTEM
+* Administrator
+* bob16
