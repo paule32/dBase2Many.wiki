@@ -1,3 +1,44 @@
+**Frage:**
+kann ich unter Windows einen Server immitieren? Also das ich mit **\\\\SERVER1\\Data** und **\\\\SERVER2\\Backup** gleichermaßen auf **localhost** (127.0.0.1) zugreife - nur mit unterschiedlichen Verzeichnissen?
+
+**Antwort:**
+Ja, das geht unter Windows ziemlich gut. Du kannst mehrere „virtuelle Servernamen“ auf deinen lokalen Rechner zeigen lassen und für jeden Namen unterschiedliche Freigaben verwenden.
+
+_Die einfachste Lösung ist:_
+1. HOSTS-Datei erweitern
+2. Freigaben anlegen
+3. Mit unterschiedlichen UNC-Pfaden arbeiten
+***
+_**1. HOSTS-Datei bearbeiten**_
+
+Datei: **C:\Windows\System32\drivers\etc\hosts**  als Administrator öffnen und ergänzen:
+<pre>
+127.0.0.1    SERVER1
+127.0.0.1    SERVER2
+</pre>
+Optional IPv6:
+<pre>
+::1          SERVER1
+::1          SERVER2
+</pre>
+Danach zeigen beide Namen auf deinen lokalen Rechner.
+***
+_**2. Unterschiedliche Freigaben anlegen**_
+<pre>
+New-SmbShare `
+  -Name "Data" `
+  -Path "D:\Server1\Data"
+
+New-SmbShare `
+  -Name "Backup" `
+  -Path "D:\Server2\Backup"
+</pre>
+_**3. Zugriff**_
+Jetzt funktionieren:
+<pre>
+\\SERVER1\Data
+\\SERVER2\Backup
+</pre>
 Inhalt von **C:\windows\system32\drivers\etc\hosts**:
 <pre>
 # -------------------------------------------
@@ -98,3 +139,45 @@ Warum das passiert: Windows schützt sich gegen sogenannte **Loopback SMB Reflec
 Wenn dein Rechner: **DESKTOP-XYZ** heißt, akzeptiert **SMB** normalerweise nur: \\\\DESKTOP-XYZ\\ nicht aber: \\\\server1\\
 auch wenn server1 auf dieselbe IP zeigt.
 </pre>
+
+_**Freigaben anzeigen**_
+<pre>
+Get-SmbShare
+</pre>
+
+_**Freigabe löschen**_
+<pre>
+Remove-SmbShare -Name "Data"
+</pre>
+
+_**Gemappte Laufwerke**_
+<pre>
+net use Z: \\SERVER1\Data /persistent:yes
+</pre>
+
+_**Benutzer anzeigen und anlegen, falls nicht vorhanden**_
+<pre>
+Get-LocalUser
+New-LocalUser "bob32" -Password (Read-Host -AsSecureString)
+</pre>
+
+**Danach Rechte setzen**<br>
+<pre>
+NTFS-Rechte:
+------------
+icacls D:\Freigaben\bob32 /grant "bob32:(OI)(CI)F"
+
+Freigaberechte:
+---------------
+Grant-SmbShareAccess `
+  -Name "bob32" `
+  -AccountName "bob32" `
+  -AccessRight Full `
+  -Force
+
+Freigabe prüfen:
+----------------
+Get-SmbShare
+Get-SmbShareAccess -Name bob32
+</pre>
+
