@@ -2,5 +2,6 @@
 ---
 soweit möglich: täglicher Verlauf für Projekt-Informationen
 
+Verlauf: **2026-05-25**  [klick](history_2026_05_25)<br>
 Verlauf: **2026-05-24**  [klick](history_2026_05_24)<br>
 Verlauf: **2026-05-23**  [klick](history_2026_05_23)<br>
