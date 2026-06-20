@@ -1,5 +1,7 @@
 ### Ziel:<br>Es wird ein Pascal -> ANTLR -> AsmJit Compiler entwickelt:
 
+Verlauf: **2026-06-20**  A  [klick](history_2026_06_20) Pascal -> ANTLR -> AsmJit Compiler<br>
+
 Verlauf: **2026-06-17**  A  [klick](history_2026_06_17) Pascal -> ANTLR -> AsmJit Compiler<br>
 Verlauf: **2026-06-14**  A  [klick](history_2026_06_14) Pascal -> ANTLR -> AsmJit Compiler<br>
 
